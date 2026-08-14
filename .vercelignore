@@ -1,0 +1,17 @@
+*.py
+__pycache__
+*.pyc
+.env
+requirements.txt
+main.py
+state.py
+engine.py
+state_controller.py
+Data/
+test_*.py
+*_backup.py
+*_v2.py
+render.yaml
+DEPLOYMENT.md
+QUICKSTART.md
+*.md
