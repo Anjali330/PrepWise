@@ -1,19 +1,13 @@
 import React, { useState, useRef, useEffect } from 'react'
 import axios from 'axios'
-import { RotateCcw } from 'lucide-react'
+import { RotateCcw, Send } from 'lucide-react'
 
 const API = import.meta.env.VITE_API_URL || 'http://localhost:8000'
 
-const STATUS_ICON = { covered: '🟢', partial: '🟡', gap: '🔴' }
-const STATUS_LABEL = { covered: 'Covered', partial: 'Partially Covered', gap: 'Learning Gap' }
+const STATUS_LABEL = { covered: 'Covered', partial: 'Partial', gap: 'Gap' }
 
 function Badge({ status }) {
-  const colors = { covered: '#d4edda', partial: '#fff3cd', gap: '#f8d7da' }
-  return (
-    <span style={{ background: colors[status], padding: '3px 10px', borderRadius: 12, fontSize: 13, fontWeight: 600 }}>
-      {STATUS_ICON[status]} {STATUS_LABEL[status]}
-    </span>
-  )
+  return <span className={`badge badge-${status}`}>{STATUS_LABEL[status]}</span>
 }
 
 function AssessmentTab({ onAnalyze }) {
@@ -46,8 +40,8 @@ function AssessmentTab({ onAnalyze }) {
 
   return (
     <div className="tab-content">
-      <h2>📋 Syllabus Assessment</h2>
-      <p className="subtitle">Enter your syllabus and tell us what you know.</p>
+      <h2>Syllabus Assessment</h2>
+      <p className="subtitle">Enter your syllabus and describe your current preparation level.</p>
 
       <label>Subject / Course Name</label>
       <input className="field" value={subject} onChange={e => setSubject(e.target.value)} placeholder="e.g. Deep Learning" />
@@ -58,7 +52,7 @@ function AssessmentTab({ onAnalyze }) {
 
       {topics.length > 0 && (
         <div className="conf-section">
-          <label>Confidence per Topic <span className="hint">(optional — helps accuracy)</span></label>
+          <label>Confidence per Topic <span className="hint">(optional — improves accuracy)</span></label>
           {topics.map(t => (
             <div key={t} className="conf-row">
               <span className="conf-topic">{t}</span>
@@ -92,7 +86,7 @@ function AssessmentTab({ onAnalyze }) {
       {error && <p className="error">{error}</p>}
 
       <button className="btn-primary" onClick={submit} disabled={loading}>
-        {loading ? '⏳ Analyzing...' : '🔍 Analyze My Preparation'}
+        {loading ? 'Analyzing...' : 'Analyze My Preparation'}
       </button>
     </div>
   )
@@ -103,11 +97,11 @@ function DashboardTab({ result, onUpdateProgress }) {
 
   const { coverage_percentage, covered, partial, gaps, priority, analysis } = result
   const ring = Math.round(coverage_percentage)
-  const ringColor = ring >= 70 ? '#28a745' : ring >= 40 ? '#ffc107' : '#dc3545'
+  const ringColor = ring >= 70 ? '#10b981' : ring >= 40 ? '#f59e0b' : '#ef4444'
 
   return (
     <div className="tab-content">
-      <h2>📊 Syllabus Coverage Dashboard</h2>
+      <h2>Coverage Dashboard</h2>
 
       <div className="coverage-ring-wrap">
         <svg width="120" height="120" viewBox="0 0 120 120">
@@ -118,18 +112,27 @@ function DashboardTab({ result, onUpdateProgress }) {
             transform="rotate(-90 60 60)" />
           <text x="60" y="65" textAnchor="middle" fontSize="22" fontWeight="700" fill={ringColor}>{ring}%</text>
         </svg>
-        <p className="coverage-label">Overall Coverage</p>
+        <p className="coverage-label">Overall Syllabus Coverage</p>
       </div>
 
       <div className="summary-cards">
-        <div className="card green"><span className="card-num">{covered.length}</span><span>🟢 Covered</span></div>
-        <div className="card yellow"><span className="card-num">{partial.length}</span><span>🟡 Partial</span></div>
-        <div className="card red"><span className="card-num">{gaps.length}</span><span>🔴 Gaps</span></div>
+        <div className="card green">
+          <span className="card-num">{covered.length}</span>
+          <span>Covered</span>
+        </div>
+        <div className="card yellow">
+          <span className="card-num">{partial.length}</span>
+          <span>Partial</span>
+        </div>
+        <div className="card red">
+          <span className="card-num">{gaps.length}</span>
+          <span>Gaps</span>
+        </div>
       </div>
 
       {priority.length > 0 && (
         <div className="section">
-          <h3>🎯 Priority Study Order</h3>
+          <h3>Priority Study Order</h3>
           <ol className="priority-list">
             {priority.map((t, i) => <li key={i}>{t}</li>)}
           </ol>
@@ -137,7 +140,7 @@ function DashboardTab({ result, onUpdateProgress }) {
       )}
 
       <div className="section">
-        <h3>📚 Topic Breakdown</h3>
+        <h3>Topic Breakdown</h3>
         <table className="topic-table">
           <thead>
             <tr><th>Topic</th><th>Status</th><th>Similarity</th><th>Confidence</th><th>Update</th></tr>
@@ -153,9 +156,9 @@ function DashboardTab({ result, onUpdateProgress }) {
                   <select defaultValue={item.status}
                     onChange={e => onUpdateProgress(item.topic, e.target.value)}
                     className="status-select">
-                    <option value="covered">🟢 Covered</option>
-                    <option value="partial">🟡 Partial</option>
-                    <option value="gap">🔴 Gap</option>
+                    <option value="covered">Covered</option>
+                    <option value="partial">Partial</option>
+                    <option value="gap">Gap</option>
                   </select>
                 </td>
               </tr>
@@ -170,20 +173,20 @@ function DashboardTab({ result, onUpdateProgress }) {
 function StudyPlanTab({ plan, onGenerate, loading, hasAnalysis }) {
   return (
     <div className="tab-content">
-      <h2>📅 Personalized Study Plan</h2>
-      {!hasAnalysis && <p className="hint-box">💡 Run an assessment first, then come back to generate your plan.</p>}
+      <h2>Personalized Study Plan</h2>
+      {!hasAnalysis && <p className="hint-box">Run an assessment first, then come back to generate your plan.</p>}
       {hasAnalysis && !plan && (
         <>
           <p className="subtitle">Generate a day-by-day plan based on your gaps and exam date.</p>
           <button className="btn-primary" onClick={onGenerate} disabled={loading}>
-            {loading ? '⏳ Generating...' : '✨ Generate Study Plan'}
+            {loading ? 'Generating...' : 'Generate Study Plan'}
           </button>
         </>
       )}
       {plan && (
         <>
           <button className="btn-secondary" onClick={onGenerate} disabled={loading} style={{ marginBottom: 16 }}>
-            🔄 Regenerate
+            Regenerate
           </button>
           <pre className="plan-text">{plan}</pre>
         </>
@@ -194,7 +197,7 @@ function StudyPlanTab({ plan, onGenerate, loading, hasAnalysis }) {
 
 function AIAssistantTab({ sessionId, hasAnalysis }) {
   const [messages, setMessages] = useState([
-    { role: 'assistant', text: "Hi! I'm your PrepWise AI assistant. Ask me anything about your study plan, gaps, or what to study next." }
+    { role: 'assistant', text: "Hello! I'm your PrepWise study assistant. Ask me anything about your preparation, gaps, or what to study next." }
   ])
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)
@@ -226,19 +229,19 @@ function AIAssistantTab({ sessionId, hasAnalysis }) {
 
   return (
     <div className="tab-content chat-tab">
-      <h2>🤖 AI Study Assistant</h2>
-      {!hasAnalysis && <p className="hint-box">💡 Run an assessment first for personalized answers.</p>}
+      <h2>AI Study Assistant</h2>
+      {!hasAnalysis && <p className="hint-box">Run an assessment first for personalized answers.</p>}
 
       <div className="chat-messages-box">
         {messages.map((m, i) => (
           <div key={i} className={`chat-msg ${m.role}`}>
-            <span className="chat-avatar">{m.role === 'assistant' ? '🤖' : '🎓'}</span>
+            <div className="chat-avatar-dot" data-role={m.role} />
             <div className="chat-bubble">{m.text}</div>
           </div>
         ))}
         {loading && (
           <div className="chat-msg assistant">
-            <span className="chat-avatar">🤖</span>
+            <div className="chat-avatar-dot" data-role="assistant" />
             <div className="chat-bubble typing-dots"><span /><span /><span /></div>
           </div>
         )}
@@ -255,7 +258,9 @@ function AIAssistantTab({ sessionId, hasAnalysis }) {
         <input className="chat-input-field" value={input} onChange={e => setInput(e.target.value)}
           onKeyDown={e => e.key === 'Enter' && send()}
           placeholder="Ask anything about your preparation..." />
-        <button className="btn-send" onClick={send} disabled={loading || !input.trim()}>↑</button>
+        <button className="btn-send" onClick={send} disabled={loading || !input.trim()}>
+          <Send size={16} />
+        </button>
       </div>
     </div>
   )
@@ -317,10 +322,10 @@ export default function App() {
   }
 
   const TABS = [
-    { id: 'assessment', label: '📋 Assessment' },
-    { id: 'dashboard', label: '📊 Dashboard' },
-    { id: 'plan', label: '📅 Study Plan' },
-    { id: 'assistant', label: '🤖 AI Assistant' },
+    { id: 'assessment', label: 'Assessment' },
+    { id: 'dashboard', label: 'Dashboard' },
+    { id: 'plan', label: 'Study Plan' },
+    { id: 'assistant', label: 'AI Assistant' },
   ]
 
   return (
@@ -328,11 +333,10 @@ export default function App() {
       <header className="app-header">
         <div className="header-inner">
           <div className="logo-area">
-            <span className="logo-icon">🎓</span>
             <span className="logo-text">PrepWise</span>
             <span className="logo-sub">Syllabus Gap Agent</span>
           </div>
-          <button className="reset-btn" onClick={reset} title="Start Over"><RotateCcw size={18} /></button>
+          <button className="reset-btn" onClick={reset} title="Start Over"><RotateCcw size={16} /></button>
         </div>
         <nav className="tabs-nav">
           {TABS.map(t => (

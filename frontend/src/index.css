@@ -228,7 +228,15 @@ label { font-size: 14px; font-weight: 600; color: #374151; margin-bottom: 4px; d
 
 .chat-msg { display: flex; gap: 10px; align-items: flex-start; }
 .chat-msg.user { flex-direction: row-reverse; }
-.chat-avatar { font-size: 22px; flex-shrink: 0; margin-top: 2px; }
+.chat-avatar-dot {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin-top: 2px;
+  background: #cbd5e1;
+}
+.chat-avatar-dot[data-role="assistant"] { background: #2563eb; }
+.chat-avatar-dot[data-role="user"] { background: #64748b; }
 
 .chat-bubble {
   background: #f1f5f9;
@@ -287,6 +295,20 @@ label { font-size: 14px; font-weight: 600; color: #374151; margin-bottom: 4px; d
 }
 .btn-send:hover:not(:disabled) { background: #1d4ed8; }
 .btn-send:disabled { background: #d1d5db; cursor: not-allowed; }
+
+/* ── Status badges ── */
+.badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+}
+.badge-covered { background: #d1fae5; color: #065f46; }
+.badge-partial  { background: #fef9c3; color: #92400e; }
+.badge-gap      { background: #fee2e2; color: #991b1b; }
 
 /* ── Responsive ── */
 @media (max-width: 600px) {
