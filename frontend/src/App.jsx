@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react'
 import axios from 'axios'
 import { RotateCcw, Send } from 'lucide-react'
 
-const API = import.meta.env.VITE_API_URL || 'http://localhost:8000'
+const API = import.meta.env.VITE_API_URL || 'https://prepwise-r5g3.onrender.com'
 
 const STATUS_LABEL = { covered: 'Covered', partial: 'Partial', gap: 'Gap' }
 
